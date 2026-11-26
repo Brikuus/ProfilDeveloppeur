@@ -6,228 +6,401 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.profildeveloppeur.ui.theme.ProfilDeveloppeurTheme
+
+// Variable à modifier manuellement pour choisir le thème.
+// true = thème sombre activé
+// false = thème clair activé
+private const val MODE_SOMBRE_ACTIVE = false
+
+private val CouleursClaires = lightColorScheme()
+private val CouleursSombres = darkColorScheme()
 
 class MainActivity : ComponentActivity() {
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
         setContent {
-            ProfilDeveloppeurTheme {
-                Scaffold(
-                    modifier = Modifier.fillMaxSize()
-                ) { innerPadding ->
-
-                    ProfilDevScreen(
-                        name = "Henri Martin",
-                        poste = "Développeur Android Junior",
-                        description = "Étudiant en informatique, passionné par le développement d'applications mobiles avec Kotlin et Jetpack Compose.",
-                        competences = listOf(
-                            "Kotlin",
-                            "Jetpack Compose",
-                            "Android Studio",
-                            "Git"
-                        ),
-                        contact = "henri.martin@email.com",
-                        disponibilite = "Disponible pour un stage",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+            ProfilDeveloppeurTheme(
+                modeSombre = MODE_SOMBRE_ACTIVE
+            ) {
+                ProfilDevScreen(
+                    modeSombre = MODE_SOMBRE_ACTIVE
+                )
             }
         }
     }
 }
+
+@Composable
+fun ProfilDeveloppeurTheme(
+    modeSombre: Boolean,
+    content: @Composable () -> Unit
+) {
+    MaterialTheme(
+        colorScheme = if (modeSombre) CouleursSombres else CouleursClaires,
+        content = content
+    )
+}
+
+private data class Projet(
+    val nom: String,
+    val description: String,
+    val technologie: String
+)
 
 @Composable
 fun ProfilDevScreen(
-    name: String,
-    poste: String,
-    description: String,
-    competences: List<String>,
-    contact: String,
-    disponibilite: String,
+    modeSombre: Boolean,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        modifier = modifier.fillMaxSize(),
-        color = Color.White
-    ) {
-        Column(
-            modifier = Modifier.padding(24.dp)
+    val competences = listOf(
+        "Kotlin",
+        "Jetpack Compose",
+        "Android Studio",
+        "Git"
+    )
+
+    val projets = listOf(
+        Projet(
+            nom = "Application météo",
+            description = "Une application Android pour consulter la météo.",
+            technologie = "Kotlin"
+        ),
+        Projet(
+            nom = "Gestionnaire de tâches",
+            description = "Une application simple pour organiser ses tâches.",
+            technologie = "Jetpack Compose"
+        )
+    )
+
+    Scaffold(
+        modifier = modifier.fillMaxSize()
+    ) { innerPadding ->
+        Surface(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+            color = MaterialTheme.colorScheme.background
         ) {
-
-            ProfilHeader(
-                name = name,
-                poste = poste,
-                modifier = Modifier.padding(bottom = 20.dp)
-            )
-
-            ProfilDescription(
-                description = description,
-                modifier = Modifier.padding(bottom = 20.dp)
-            )
-
-            Text(
-                text = "Mes compétences"
-            )
-
-            Column(
-                modifier = Modifier.padding(
-                    top = 8.dp,
-                    bottom = 20.dp
-                )
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                competences.forEach { competence ->
-                    SkillItem(
-                        competence = competence,
-                        modifier = Modifier.padding(bottom = 6.dp)
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Mon profil",
+                            style = MaterialTheme.typography.titleLarge
+                        )
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Sombre",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+
+                            // Switch visuel uniquement : il ne modifie pas le thème.
+                            Switch(
+                                checked = modeSombre,
+                                onCheckedChange = {}
+                            )
+                        }
+                    }
+                }
+
+                item {
+                    ProfilHeader()
+                }
+
+                item {
+                    SectionCard(titre = "À propos") {
+                        Text(
+                            text = "Étudiant en informatique, passionné par le développement " +
+                                    "d'applications mobiles avec Kotlin et Jetpack Compose.",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                }
+
+                item {
+                    Column {
+                        Text(
+                            text = "Mes compétences",
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        )
+
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(competences) { competence ->
+                                SkillCard(competence = competence)
+                            }
+                        }
+                    }
+                }
+
+                item {
+                    Text(
+                        text = "Mes projets",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+
+                items(projets) { projet ->
+                    ProjectCard(projet = projet)
+                }
+
+                item {
+                    ContactSection()
+                }
+
+                item {
+                    Button(
+                        onClick = {
+                            // Action volontairement vide : elle n'est pas demandée dans le devoir.
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 24.dp)
+                    ) {
+                        Text(text = "Me contacter")
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ProfilHeader(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            modifier = Modifier.size(104.dp),
+            contentAlignment = Alignment.BottomEnd
+        ) {
+            // Avatar avec les initiales
+            Box(
+                modifier = Modifier
+                    .size(96.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "HM",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
+            }
+
+            // Petit badge en bas à droite
+            Surface(
+                modifier = Modifier.size(30.dp),
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.primary
+            ) {
+                Box(
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "✓",
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        style = MaterialTheme.typography.titleMedium
                     )
                 }
             }
+        }
 
-            ContactInfo(
-                contact = contact,
-                disponibilite = disponibilite,
-                modifier = Modifier.padding(bottom = 20.dp)
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = "Henri Martin",
+            style = MaterialTheme.typography.headlineSmall
+        )
+
+        Text(
+            text = "Développeur Android Junior",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = "Disponible pour un stage",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary
+        )
+    }
+}
+
+@Composable
+fun SectionCard(
+    titre: String,
+    content: @Composable () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        )
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = titre,
+                style = MaterialTheme.typography.titleMedium
             )
 
-            ContactButton(
-                text = "Me contacter",
-                onClick = {
-                }
+            Spacer(modifier = Modifier.height(8.dp))
+            content()
+        }
+    }
+}
+
+@Composable
+fun SkillCard(competence: String) {
+    Card(
+        shape = RoundedCornerShape(8.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer
+        )
+    ) {
+        Text(
+            text = competence,
+            modifier = Modifier.padding(
+                horizontal = 12.dp,
+                vertical = 8.dp
+            ),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSecondaryContainer
+        )
+    }
+}
+
+@Composable
+private fun ProjectCard(projet: Projet) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.material3.Icon(
+                    imageVector = Icons.Default.Work,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+
+                Spacer(modifier = Modifier.size(8.dp))
+
+                Text(
+                    text = projet.nom,
+                    style = MaterialTheme.typography.titleSmall
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = projet.description,
+                style = MaterialTheme.typography.bodyMedium
+            )
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            Text(
+                text = "Technologie : ${projet.technologie}",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
 }
 
 @Composable
-fun ProfilHeader(
-    name: String,
-    poste: String,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier
-    ) {
-        Text(
-            text = name
+fun ContactSection() {
+    SectionCard(titre = "Contact") {
+        OutlinedTextField(
+            value = "henri.martin@email.com",
+            onValueChange = {},
+            readOnly = true,
+            label = {
+                Text(text = "Adresse e-mail")
+            },
+            leadingIcon = {
+                androidx.compose.material3.Icon(
+                    imageVector = Icons.Default.Email,
+                    contentDescription = "E-mail"
+                )
+            },
+            modifier = Modifier.fillMaxWidth()
         )
-
-        Text(
-            text = poste,
-            color = Color.Gray
-        )
-    }
-}
-
-@Composable
-fun ProfilDescription(
-    description: String,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier
-    ) {
-        Text(
-            text = "À propos"
-        )
-
-        Text(
-            text = description,
-            modifier = Modifier.padding(top = 8.dp),
-            color = Color.DarkGray
-        )
-    }
-}
-
-@Composable
-fun SkillItem(
-    competence: String,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier,
-        color = Color(0xFFF0F0F0)
-    ) {
-        Text(
-            text = competence,
-            modifier = Modifier.padding(8.dp)
-        )
-    }
-}
-
-@Composable
-fun ContactInfo(
-    contact: String,
-    disponibilite: String,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier
-    ) {
-        Text(
-            text = "Contact"
-        )
-
-        Text(
-            text = contact,
-            modifier = Modifier.padding(top = 8.dp)
-        )
-
-        Text(
-            text = disponibilite,
-            modifier = Modifier.padding(top = 8.dp),
-            color = Color(0xFF24834A)
-        )
-    }
-}
-
-@Composable
-fun ContactButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Button(
-        onClick = onClick,
-        modifier = modifier.fillMaxWidth()
-    ) {
-        Text(text = text)
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-fun ProfilDevPreview() {
-    ProfilDeveloppeurTheme {
-        ProfilDevScreen(
-            name = "Henri Martin",
-            poste = "Développeur Android Junior",
-            description = "Étudiant en informatique, passionné par le développement mobile.",
-            competences = listOf(
-                "Kotlin",
-                "Jetpack Compose",
-                "Android Studio",
-                "Git"
-            ),
-            contact = "henri.martin@email.com",
-            disponibilite = "Disponible pour un stage"
-        )
+fun ProfilDevPreviewClair() {
+    ProfilDeveloppeurTheme(modeSombre = false) {
+        ProfilDevScreen(modeSombre = false)
     }
 }
 
+@Preview(showBackground = true)
+@Composable
+fun ProfilDevPreviewSombre() {
+    ProfilDeveloppeurTheme(modeSombre = true) {
+        ProfilDevScreen(modeSombre = true)
+    }
+}
