@@ -56,11 +56,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        // Le ViewModel est conservé par l'Activity.
         val profileViewModel = ViewModelProvider(this)[ProfileViewModel::class.java]
 
         setContent {
-            // L'état du thème est conservé pendant l'utilisation de l'application.
             var modeSombre by remember { mutableStateOf(false) }
 
             ProfilDeveloppeurTheme(modeSombre = modeSombre) {
@@ -85,7 +83,6 @@ fun ProfilDeveloppeurTheme(
     )
 }
 
-// Modèle d'un projet. Chaque projet possède un identifiant unique.
 data class Projet(
     val id: Int,
     val nom: String,
@@ -93,7 +90,6 @@ data class Projet(
     val technologie: String
 )
 
-// État complet affiché par l'écran.
 data class ProfileUiState(
     val projets: List<Projet> = emptyList(),
     val searchQuery: String = "",
@@ -102,7 +98,6 @@ data class ProfileUiState(
     val visibleProjects: List<Projet> = emptyList()
 )
 
-// Le ViewModel contient les données et les actions de l'écran.
 class ProfileViewModel : ViewModel() {
 
     private val listeProjets = listOf(
@@ -175,7 +170,6 @@ class ProfileViewModel : ViewModel() {
     }
 }
 
-// Container : récupère l'état du ViewModel et le transmet à l'écran.
 @Composable
 fun ProfileContainer(
     viewModel: ProfileViewModel,
@@ -194,7 +188,6 @@ fun ProfileContainer(
     )
 }
 
-// Écran stateless : il reçoit les valeurs et les actions par paramètres.
 @Composable
 fun ProfileScreen(
     uiState: ProfileUiState,
@@ -510,7 +503,6 @@ private fun ProjectCard(
     }
 }
 
-// Petit état local : afficher ou masquer les informations de contact.
 @Composable
 fun ContactSection() {
     var afficherContact by remember { mutableStateOf(false) }
